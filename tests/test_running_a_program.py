@@ -617,3 +617,24 @@ async def test_a_running_program_says_where_it_is(tmp_path):
             assert backend.get_cwd() == os.path.realpath(tmp_path)
         finally:
             process.kill()
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="reads /proc")
+async def test_a_program_a_cancel_leaves_behind_is_reaped():
+    """
+    A scope cancelled before its reaper's wait began kills the program
+    and reaps it too. Unreaped, each was a zombie of the process that
+    ran it, and a test worker gathered hundreds. Lillecarl/pyterm#1067.
+    """
+    async with anyio.create_task_group() as task_group:
+        process = await running("print('up')", [], task_group=task_group)
+        pid = process.backend.pid
+        task_group.cancel_scope.cancel()
+
+    # Nothing announces a reap, so the pid is looked at until it goes.
+    try:
+        with fair_anyio.fail_after(TIMEOUT):
+            while os.path.exists("/proc/%d" % pid):
+                await anyio.sleep(TICK)
+    except TimeoutError:
+        raise AssertionError("pid %d is still there: %r" % (pid, open("/proc/%d/stat" % pid).read()))

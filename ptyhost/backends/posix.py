@@ -7,6 +7,7 @@ import os
 import select
 import signal
 import sys
+import threading
 import time
 import warnings
 from collections.abc import Callable
@@ -598,6 +599,13 @@ class PosixBackend(Backend):
                 await anyio.to_thread.run_sync(self._wait_for_child, abandon_on_cancel=True)
         except anyio.get_cancelled_exc_class():
             self.send_signal(signal.SIGKILL)
+            # **A thread of its own reaps the killed child.** A worker
+            # skips a job whose waiter was cancelled before it took the
+            # job, and a cancel that soon left a zombie: one per pane of
+            # every test that ended at once, hundreds per xdist worker,
+            # each read by every fair clock. Lillecarl/pyterm#1067.
+            if self.parent and self.pid is not None and not self.reaped:
+                threading.Thread(target=self._wait_for_child, name="reap %d" % self.pid, daemon=True).start()
             raise
         finally:
             if self.slave is not None:
