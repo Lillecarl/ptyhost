@@ -90,11 +90,11 @@
         "qutebrowser": "qutebrowser"
       },
       "locked": {
-        "lastModified": 1796564562,
-        "narHash": "sha256-VJFhcobBKn8sdhd7+bhsfz/75E3fHWhPVRsD7K4I284=",
+        "lastModified": 1796566932,
+        "narHash": "sha256-cGce+cV8+ovjVpt+hoh0IYCnBVIVYe+nQLnGbSkoLyM=",
         "owner": "Lillecarl",
         "repo": "pyterm",
-        "rev": "7b3a98116db749258a72600e62ec569779fac77d",
+        "rev": "6d11090c2ad3492a9d99ce7b31d9c59611c9729e",
         "type": "github"
       },
       "original": {
