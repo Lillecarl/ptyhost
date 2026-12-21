@@ -5,9 +5,9 @@ Tools for Darwin. (Mac OS X.)
 from __future__ import annotations
 
 import os
-from ctypes import c_int, c_ubyte, c_uint, c_uint64, c_ulong, c_void_p, cdll, pointer
+from ctypes import byref, c_char, c_int, c_size_t, c_ubyte, c_uint, c_uint64, c_ulong, c_void_p, cdll, pointer
 
-__all__ = ["get_proc_cwd", "get_proc_info", "get_proc_name"]
+__all__ = ["get_proc_argv0", "get_proc_cwd", "get_proc_info", "get_proc_name"]
 
 # Current Values as of El Capitan
 
@@ -16,6 +16,7 @@ CTL_KERN = 1
 KERN_PROC = 14
 KERN_PROC_PID = 1
 KERN_PROC_PGRP = 2
+KERN_PROCARGS2 = 49
 
 # /usr/include/sys/param.h
 MAXCOMLEN = 16
@@ -75,10 +76,35 @@ def get_proc_info(pid):
     return old[:reslen]
 
 
+def get_proc_argv0(pid):
+    """
+    The program's `argv[0]`, as Linux reads it from /proc/<pid>/cmdline,
+    or None. `KERN_PROCARGS2` gives `argc` (4 bytes), the exec path, NULs
+    to pad it, then the arguments.
+    """
+    _init()
+    mib = (c_int * 3)(CTL_KERN, KERN_PROCARGS2, pid)
+    size = c_size_t()
+    if LIBC.sysctl(mib, len(mib), None, byref(size), None, 0):
+        return None
+    buffer = (c_char * size.value)()
+    if LIBC.sysctl(mib, len(mib), buffer, byref(size), None, 0):
+        return None
+    after_path = buffer.raw[4 : size.value].partition(b"\0")[2]
+    argv0 = after_path.lstrip(b"\0").partition(b"\0")[0]
+    return os.fsdecode(argv0) or None
+
+
 def get_proc_name(pid):
     """
-    Use sysctl to retrieve process name.
+    The name of a process: its `argv[0]`, as on Linux. `p_comm` only when
+    the arguments cannot be read: it names the file the kernel resolved,
+    so nix's `sleep`, a link to the one `coreutils`, reads `coreutils`.
+    Lillecarl/pyterm#1125.
     """
+    argv0 = get_proc_argv0(pid)
+    if argv0:
+        return argv0
     proc_kinfo = get_proc_info(pid)
     if not proc_kinfo:
         return None

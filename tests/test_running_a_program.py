@@ -45,11 +45,11 @@ LINGER = "\nimport time\ntime.sleep(30)\n"
 
 def names_of(program: str) -> set[str]:
     """
-    What a pty may call a running `program`. Linux reads `argv[0]`;
-    macOS reads `p_comm`, the executable's own file name cut to 16
-    bytes, and nix's `sleep` is a link to the one `coreutils`.
+    What a pty calls a running `program`: its `argv[0]`, on Linux and on
+    macOS alike, so nix's `sleep`, a link to the one `coreutils`, is
+    `sleep`. Lillecarl/pyterm#1125.
     """
-    return {os.path.basename(program), os.path.basename(os.path.realpath(program))[:16]}
+    return {os.path.basename(program)}
 
 
 async def until(said, text: str) -> None:
