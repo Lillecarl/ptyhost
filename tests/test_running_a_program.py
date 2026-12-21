@@ -209,6 +209,11 @@ async def test_the_last_thing_a_program_writes_arrives(run):
             process.kill()
 
 
+@pytest.mark.skipif(
+    sys.platform == "darwin",
+    reason="macOS holds a session leader's exit until its pty is read, so the reap cannot come first. "
+    "Lillecarl/pyterm#1148.",
+)
 async def test_the_end_is_reported_after_the_last_word():
     """
     The reap comes before the pump reads what the program wrote last,

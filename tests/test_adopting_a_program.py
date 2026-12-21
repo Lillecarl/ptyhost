@@ -95,6 +95,10 @@ async def test_an_adopted_child_talks_and_ends_with_its_code():
     assert process.backend.returncode == 4
 
 
+@pytest.mark.skipif(
+    sys.platform == "darwin",
+    reason="macOS holds a session leader's exit until its pty is read, so none ends unread. Lillecarl/pyterm#1148.",
+)
 async def test_a_child_that_ended_before_the_adoption_ends_at_once():
     "It ended during the exec: a zombie of the new image, reaped before any thread waits."
     pid, master = fork_on_a_pty("print('last words', flush=True)\nraise SystemExit(5)\n")
