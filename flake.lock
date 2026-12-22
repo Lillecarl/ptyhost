@@ -31,6 +31,22 @@
         "type": "github"
       }
     },
+    "nixidae": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797929004,
+        "narHash": "sha256-H4lpsHSioxQKnfsrGoTXSeXqDI6EVoTKB7ov17RIAKc=",
+        "owner": "nixidae",
+        "repo": "nixidae",
+        "rev": "84a4d385137867a3a6f620f202dbe25be2c80f3d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixidae",
+        "repo": "nixidae",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1794495034,
@@ -84,17 +100,18 @@
       "inputs": {
         "aid": "aid",
         "flake-compatish": "flake-compatish",
+        "nixidae": "nixidae",
         "nixpkgs": "nixpkgs",
         "prompt-toolkit": "prompt-toolkit",
         "pyproject-nix": "pyproject-nix",
         "qutebrowser": "qutebrowser"
       },
       "locked": {
-        "lastModified": 1797930626,
-        "narHash": "sha256-5VzVMHrbMTNBnaFPj8QOnM2PEEtIvrgFzdihQkO+YL8=",
+        "lastModified": 1797950601,
+        "narHash": "sha256-sKNUBR7pHba9DVMeutFzOppW6GTj9OKx5cwUp0Wq1C8=",
         "owner": "Lillecarl",
         "repo": "pyterm",
-        "rev": "f189ca29d184f9c2cdcb3aa49a1be81514120929",
+        "rev": "9cf77c014790b7fcadda91418df4b9e2f1202c2e",
         "type": "github"
       },
       "original": {
